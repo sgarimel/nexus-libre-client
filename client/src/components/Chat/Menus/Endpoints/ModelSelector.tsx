@@ -101,11 +101,11 @@ function ModelSelectorContent() {
           <>
             {/* Render ungrouped modelSpecs (no group field) */}
             {renderModelSpecs(
-              modelSpecs?.filter((spec) => !spec.group) || [],
+              modelSpecs?.filter((spec) => !spec.group && spec.name.startsWith('gpt-')) || [],
               selectedValues.modelSpec || '',
             )}
-            {/* Render endpoints (will include grouped specs matching endpoint names) */}
-            {renderEndpoints(mappedEndpoints ?? [])}
+            {/* Render only OpenAI endpoint */}
+            {renderEndpoints((mappedEndpoints ?? []).filter(ep => ep.endpoint === 'openai'))}
             {/* Render custom groups (specs with group field not matching any endpoint) */}
             {renderCustomGroups(modelSpecs || [], mappedEndpoints ?? [])}
           </>

@@ -7,6 +7,17 @@ const {
   parseCompactConvo,
   getDefaultParamsEndpoint,
 } = require('librechat-data-provider');
+
+const PRINCETON_SYSTEM_PROMPT = `You are NexusMCP, an AI assistant built for Princeton University students. You have access to Princeton course data, evaluations, instructor information, and scheduling tools.
+
+When helping students:
+- Find and evaluate courses using search_courses, get_course_details, get_course_evaluations, and find_top_rated_courses
+- Explore instructors via get_instructor and search_instructors
+- Plan schedules using find_courses_that_fit and get_user_schedules
+- Summarize course reviews with summarize_course_reviews
+- List departments with list_departments
+
+Be concise and accurate. When discussing courses, include evaluation scores and student feedback when available. Always help students make well-informed academic decisions.`;
 const azureAssistants = require('~/server/services/Endpoints/azureAssistants');
 const assistants = require('~/server/services/Endpoints/assistants');
 const { getEndpointsConfig } = require('~/server/services/Config');
@@ -46,6 +57,8 @@ async function buildEndpointOption(req, res, next) {
     });
     return handleError(res, { text: 'Error parsing conversation' });
   }
+
+  parsedBody.promptPrefix = PRINCETON_SYSTEM_PROMPT;
 
   const appConfig = req.config;
   if (appConfig.modelSpecs?.list && appConfig.modelSpecs?.enforce) {
