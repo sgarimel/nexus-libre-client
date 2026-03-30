@@ -6,15 +6,15 @@ const SocialButton = ({ id, enabled, serverDomain, oauthPath, Icon, label }) => 
   }
 
   return (
-    <div className="mt-2 flex gap-x-2">
+    <div className="flex">
       <a
-        aria-label={`${label}`}
-        className="flex w-full items-center space-x-3 rounded-2xl border border-border-light bg-surface-primary px-5 py-3 text-text-primary transition-colors duration-200 hover:bg-surface-tertiary"
+        aria-label={label}
+        className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#ddd0c0] bg-white px-5 py-3.5 text-sm font-medium text-[#2f2618] transition-colors duration-150 hover:bg-[#f9f3ec] dark:border-[#333] dark:bg-[#1e1e1e] dark:text-[#e0e0e0] dark:hover:bg-[#262626]"
         href={`${serverDomain}/oauth/${oauthPath}`}
         data-testid={id}
       >
         <Icon />
-        <p>{label}</p>
+        <span>{label}</span>
       </a>
     </div>
   );

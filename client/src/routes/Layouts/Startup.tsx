@@ -7,7 +7,6 @@ import AuthLayout from '~/components/Auth/AuthLayout';
 import { REDIRECT_PARAM, SESSION_KEY } from '~/utils';
 
 const headerMap: Record<string, TranslationKeys> = {
-  '/login': 'com_auth_welcome_back',
   '/register': 'com_auth_create_account',
   '/forgot-password': 'com_auth_reset_password',
   '/reset-password': 'com_auth_reset_password',
@@ -44,7 +43,7 @@ export default function StartupLayout({ isAuthenticated }: { isAuthenticated?: b
   }, [isAuthenticated, navigate, data]);
 
   useEffect(() => {
-    document.title = startupConfig?.appTitle || 'LibreChat';
+    document.title = startupConfig?.appTitle || 'Princeton Intelligence';
   }, [startupConfig?.appTitle]);
 
   useEffect(() => {
@@ -64,7 +63,13 @@ export default function StartupLayout({ isAuthenticated }: { isAuthenticated?: b
 
   return (
     <AuthLayout
-      header={headerText ? localize(headerText) : localize(headerMap[location.pathname])}
+      header={
+          location.pathname === '/login'
+            ? 'Sign in to continue'
+            : headerText
+              ? localize(headerText)
+              : localize(headerMap[location.pathname])
+        }
       isFetching={isFetching}
       startupConfig={startupConfig}
       startupConfigError={startupConfigError}

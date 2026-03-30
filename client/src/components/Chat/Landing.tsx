@@ -39,7 +39,13 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
   const [textHasMultipleLines, setTextHasMultipleLines] = useState(false);
   const [lineCount, setLineCount] = useState(1);
   const [contentHeight, setContentHeight] = useState(0);
+  const [iconVisible, setIconVisible] = useState(false);
   const contentRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIconVisible(true), 150);
+    return () => clearTimeout(timer);
+  }, []);
 
   const endpointType = useMemo(() => {
     let ep = conversation?.endpoint ?? '';
@@ -67,7 +73,6 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
   const getGreeting = useCallback(() => {
     if (typeof startupConfig?.interface?.customWelcome === 'string') {
       const customWelcome = startupConfig.interface.customWelcome;
-      // Replace {{user.name}} with actual user name if available
       if (user?.name && customWelcome.includes('{{user.name}}')) {
         return customWelcome.replace(/{{user.name}}/g, user.name);
       }
@@ -80,23 +85,16 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
     const dayOfWeek = now.getDay();
     const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
 
-    // Early morning (midnight to 4:59 AM)
     if (hours >= 0 && hours < 5) {
       return localize('com_ui_late_night');
-    }
-    // Morning (6 AM to 11:59 AM)
-    else if (hours < 12) {
+    } else if (hours < 12) {
       if (isWeekend) {
         return localize('com_ui_weekend_morning');
       }
       return localize('com_ui_good_morning');
-    }
-    // Afternoon (12 PM to 4:59 PM)
-    else if (hours < 17) {
+    } else if (hours < 17) {
       return localize('com_ui_good_afternoon');
-    }
-    // Evening (5 PM to 8:59 PM)
-    else {
+    } else {
       return localize('com_ui_good_evening');
     }
   }, [localize, startupConfig?.interface?.customWelcome, user?.name]);
@@ -137,36 +135,50 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
       ? getGreeting()
       : getGreeting() + (user?.name ? ', ' + user.name : '');
 
+  const appTitle = startupConfig?.appTitle ?? 'Princeton Intelligence';
+  const showEntityHeader = Boolean(((isAgent || isAssistant) && name) || name);
+
   return (
     <div
       className={`flex h-full transform-gpu flex-col items-center justify-center pb-16 transition-all duration-200 ${centerFormOnLanding ? 'max-h-full sm:max-h-0' : 'max-h-full'} ${getDynamicMargin}`}
     >
       <div ref={contentRef} className="flex flex-col items-center gap-0 p-2">
         <div
-          className={`flex ${textHasMultipleLines ? 'flex-col' : 'flex-col md:flex-row'} items-center justify-center gap-2`}
+          className={`flex ${textHasMultipleLines ? 'flex-col' : 'flex-col md:flex-row'} items-center justify-center gap-4`}
         >
-          <div className={`relative size-10 justify-center ${textHasMultipleLines ? 'mb-2' : ''}`}>
-            <ConvoIcon
-              agentsMap={agentsMap}
-              assistantMap={assistantMap}
-              conversation={conversation}
-              endpointsConfig={endpointsConfig}
-              containerClassName={containerClassName}
-              context="landing"
-              className="h-2/3 w-2/3 text-black dark:text-white"
-              size={41}
-            />
-            {startupConfig?.showBirthdayIcon && (
-              <TooltipAnchor
-                className="absolute bottom-[27px] right-2"
-                description={localize('com_ui_happy_birthday')}
-                aria-label={localize('com_ui_happy_birthday')}
-              >
-                <BirthdayIcon />
-              </TooltipAnchor>
-            )}
-          </div>
-          {((isAgent || isAssistant) && name) || name ? (
+          {showEntityHeader ? (
+            <div className={`relative size-10 justify-center ${textHasMultipleLines ? 'mb-2' : ''}`}>
+              <ConvoIcon
+                agentsMap={agentsMap}
+                assistantMap={assistantMap}
+                conversation={conversation}
+                endpointsConfig={endpointsConfig}
+                containerClassName={containerClassName}
+                context="landing"
+                className="h-2/3 w-2/3 text-black dark:text-white"
+                size={41}
+              />
+              {startupConfig?.showBirthdayIcon && (
+                <TooltipAnchor
+                  className="absolute bottom-[27px] right-2"
+                  description={localize('com_ui_happy_birthday')}
+                  aria-label={localize('com_ui_happy_birthday')}
+                >
+                  <BirthdayIcon />
+                </TooltipAnchor>
+              )}
+            </div>
+          ) : (
+            <div
+              className={`relative flex size-12 shrink-0 items-center justify-center transition-all duration-700 ease-out ${iconVisible ? 'scale-100 opacity-100' : 'scale-75 opacity-0'} ${textHasMultipleLines ? 'mb-2' : ''}`}
+              aria-hidden="true"
+            >
+              <span className="select-none font-display text-[2.5rem] leading-none tracking-tight text-text-primary">
+                π
+              </span>
+            </div>
+          )}
+          {showEntityHeader ? (
             <div className="flex flex-col items-center gap-0 p-2">
               <SplitText
                 key={`split-text-${name}`}
@@ -183,19 +195,34 @@ export default function Landing({ centerFormOnLanding }: { centerFormOnLanding: 
               />
             </div>
           ) : (
-            <SplitText
-              key={`split-text-${greetingText}${user?.name ? '-user' : ''}`}
-              text={greetingText}
-              className={`${getTextSizeClass(greetingText)} font-medium text-text-primary`}
-              delay={50}
-              textAlign="center"
-              animationFrom={{ opacity: 0, transform: 'translate3d(0,50px,0)' }}
-              animationTo={{ opacity: 1, transform: 'translate3d(0,0,0)' }}
-              easing={easings.easeOutCubic}
-              threshold={0}
-              rootMargin="0px"
-              onLineCountChange={handleLineCountChange}
-            />
+            <div className="flex max-w-lg flex-col items-center gap-1 p-2 md:items-start">
+              <SplitText
+                key={`split-text-${appTitle}`}
+                text={appTitle}
+                className={`${getTextSizeClass(appTitle)} font-semibold tracking-tight text-text-primary`}
+                delay={40}
+                textAlign="center"
+                animationFrom={{ opacity: 0, transform: 'translate3d(0,30px,0)' }}
+                animationTo={{ opacity: 1, transform: 'translate3d(0,0,0)' }}
+                easing={easings.easeOutCubic}
+                threshold={0}
+                rootMargin="0px"
+                onLineCountChange={handleLineCountChange}
+              />
+              <SplitText
+                key={`split-text-${greetingText}${user?.name ? '-user' : ''}`}
+                text={greetingText}
+                className="text-center text-base font-normal text-text-secondary md:text-left sm:text-lg"
+                delay={30}
+                textAlign="center"
+                animationFrom={{ opacity: 0, transform: 'translate3d(0,20px,0)' }}
+                animationTo={{ opacity: 1, transform: 'translate3d(0,0,0)' }}
+                easing={easings.easeOutCubic}
+                threshold={0}
+                rootMargin="0px"
+                onLineCountChange={handleLineCountChange}
+              />
+            </div>
           )}
         </div>
         {description && (

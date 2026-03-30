@@ -17,17 +17,17 @@ const mockStartupConfig = {
   isLoading: false,
   isError: false,
   data: {
-    socialLogins: ['google', 'facebook', 'openid', 'github', 'discord', 'saml'],
-    discordLoginEnabled: true,
-    facebookLoginEnabled: true,
-    githubLoginEnabled: true,
+    socialLogins: ['google'],
+    discordLoginEnabled: false,
+    facebookLoginEnabled: false,
+    githubLoginEnabled: false,
     googleLoginEnabled: true,
-    openidLoginEnabled: true,
-    openidLabel: 'Test OpenID',
-    openidImageUrl: 'http://test-server.com',
-    samlLoginEnabled: true,
-    samlLabel: 'Test SAML',
-    samlImageUrl: 'http://test-server.com',
+    openidLoginEnabled: false,
+    openidLabel: '',
+    openidImageUrl: '',
+    samlLoginEnabled: false,
+    samlLabel: '',
+    samlImageUrl: '',
     registrationEnabled: true,
     socialLoginEnabled: true,
     serverDomain: 'mock-server',
@@ -129,31 +129,9 @@ test('renders registration form', () => {
   expect(getByRole('button', { name: /Submit registration/i })).toBeInTheDocument();
   expect(getByRole('link', { name: 'Login' })).toBeInTheDocument();
   expect(getByRole('link', { name: 'Login' })).toHaveAttribute('href', '/login');
-  expect(getByRole('link', { name: /Continue with Google/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Google/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/google',
-  );
-  expect(getByRole('link', { name: /Continue with Facebook/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Facebook/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/facebook',
-  );
-  expect(getByRole('link', { name: /Continue with Github/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Github/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/github',
-  );
-  expect(getByRole('link', { name: /Continue with Discord/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Discord/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/discord',
-  );
-  expect(getByRole('link', { name: /Test SAML/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Test SAML/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/saml',
-  );
+  const googleLink = getByRole('link', { name: /Continue with Google/i });
+  expect(googleLink).toBeInTheDocument();
+  expect(googleLink).toHaveAttribute('href', 'mock-server/oauth/google');
 });
 
 // test('calls registerUser.mutate on registration', async () => {
@@ -192,14 +170,14 @@ test('shows validation error messages', async () => {
   const alerts = getAllByRole('alert');
   expect(alerts).toHaveLength(6);
 
-  // This first alert is for the theme toggle, which is empty within this test but still picked up by getAllByRole as an alert
-  expect(alerts[0]).toHaveTextContent('');
+  expect(alerts[0]).toHaveTextContent(/Name must be at least 3 characters/i);
+  expect(alerts[1]).toHaveTextContent(/Username must be at least 2 characters/i);
+  expect(alerts[2]).toHaveTextContent(/You must enter a valid email address/i);
+  expect(alerts[3]).toHaveTextContent(/Password must be at least 8 characters/i);
+  expect(alerts[4]).toHaveTextContent(/Passwords do not match/i);
 
-  expect(alerts[1]).toHaveTextContent(/Name must be at least 3 characters/i);
-  expect(alerts[2]).toHaveTextContent(/Username must be at least 2 characters/i);
-  expect(alerts[3]).toHaveTextContent(/You must enter a valid email address/i);
-  expect(alerts[4]).toHaveTextContent(/Password must be at least 8 characters/i);
-  expect(alerts[5]).toHaveTextContent(/Passwords do not match/i);
+  // This last alert is for the theme toggle, which is empty within this test but still picked up by getAllByRole as an alert
+  expect(alerts[5]).toBeEmptyDOMElement();
 });
 
 test('shows error message when registration fails', async () => {

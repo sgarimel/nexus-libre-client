@@ -22,14 +22,14 @@ const checkDomainAllowed = async (req, res, next) => {
 
     if (email && !isEmailDomainAllowed(email, appConfig?.registration?.allowedDomains)) {
       logger.error(`[Social Login] [Social Login not allowed] [Email: ${email}]`);
-      res.redirect('/login');
+      res.redirect('/');
       return;
     }
 
     next();
   } catch (error) {
     logger.error('[checkDomainAllowed] Error checking domain:', error);
-    res.redirect('/login');
+    res.redirect('/');
   }
 };
 

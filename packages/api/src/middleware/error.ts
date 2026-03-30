@@ -59,7 +59,7 @@ export const ErrorController = (
       req.originalUrl.includes('/callback')
     ) {
       const domain = process.env.DOMAIN_CLIENT || 'http://localhost:3080';
-      return res.redirect(`${domain}/login?redirect=false&error=${ErrorTypes.AUTH_FAILED}`);
+      return res.redirect(`${domain}/?error=${ErrorTypes.AUTH_FAILED}`);
     }
 
     if (isValidationError(error)) {

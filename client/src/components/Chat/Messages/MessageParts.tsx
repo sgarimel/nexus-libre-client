@@ -43,16 +43,14 @@ export default function Message(props: TMessageProps) {
   const { children, messageId = null, isCreatedByUser } = message ?? {};
 
   const name = useMemo(() => {
-    let result = '';
     if (isCreatedByUser === true) {
-      result = localize('com_user_message');
+      return localize('com_user_message');
     } else if (assistant) {
-      result = assistant.name ?? localize('com_ui_assistant');
+      return assistant.name ?? localize('com_ui_assistant');
     } else if (agent) {
-      result = agent.name ?? localize('com_ui_agent');
+      return agent.name ?? localize('com_ui_agent');
     }
-
-    return result;
+    return 'Pi';
   }, [assistant, agent, isCreatedByUser, localize]);
 
   const iconData: TMessageIcon = useMemo(

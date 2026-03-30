@@ -16,22 +16,22 @@ const mockStartupConfig = {
   isLoading: false,
   isError: false,
   data: {
-    socialLogins: ['google', 'facebook', 'openid', 'github', 'discord', 'saml'],
-    discordLoginEnabled: true,
-    facebookLoginEnabled: true,
-    githubLoginEnabled: true,
+    socialLogins: ['google'],
+    discordLoginEnabled: false,
+    facebookLoginEnabled: false,
+    githubLoginEnabled: false,
     googleLoginEnabled: true,
-    openidLoginEnabled: true,
-    openidLabel: 'Test OpenID',
-    openidImageUrl: 'http://test-server.com',
-    samlLoginEnabled: true,
-    samlLabel: 'Test SAML',
-    samlImageUrl: 'http://test-server.com',
+    openidLoginEnabled: false,
+    openidLabel: '',
+    openidImageUrl: '',
+    samlLoginEnabled: false,
+    samlLabel: '',
+    samlImageUrl: '',
     ldap: {
       enabled: false,
     },
-    registrationEnabled: true,
-    emailLoginEnabled: true,
+    registrationEnabled: false,
+    emailLoginEnabled: false,
     socialLoginEnabled: true,
     serverDomain: 'mock-server',
   },
@@ -119,41 +119,16 @@ jest.mock('react-router-dom', () => ({
   }),
 }));
 
-test('renders login form', () => {
-  const { getByLabelText, getByRole } = setup();
-  expect(getByLabelText(/email/i)).toBeInTheDocument();
-  expect(getByLabelText(/password/i)).toBeInTheDocument();
-  expect(getByTestId(document.body, 'login-button')).toBeInTheDocument();
-  expect(getByRole('link', { name: /Sign up/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Sign up/i })).toHaveAttribute('href', '/register');
-  expect(getByRole('link', { name: /Continue with Google/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Google/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/google',
-  );
-  expect(getByRole('link', { name: /Continue with Facebook/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Facebook/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/facebook',
-  );
-  expect(getByRole('link', { name: /Continue with Github/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Github/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/github',
-  );
-  expect(getByRole('link', { name: /Continue with Discord/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Continue with Discord/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/discord',
-  );
-  expect(getByRole('link', { name: /Test SAML/i })).toBeInTheDocument();
-  expect(getByRole('link', { name: /Test SAML/i })).toHaveAttribute(
-    'href',
-    'mock-server/oauth/saml',
-  );
+test('renders Google-only login for Princeton accounts', () => {
+  const { getByRole, queryByLabelText } = setup();
+  expect(queryByLabelText(/email/i)).not.toBeInTheDocument();
+  expect(queryByLabelText(/password/i)).not.toBeInTheDocument();
+  const googleLink = getByRole('link', { name: /Continue with Google/i });
+  expect(googleLink).toBeInTheDocument();
+  expect(googleLink).toHaveAttribute('href', 'mock-server/oauth/google');
 });
 
-test('calls loginUser.mutate on login', async () => {
+test('calls loginUser.mutate on email login when enabled', async () => {
   const mutate = jest.fn();
   const { getByLabelText } = setup({
     // @ts-ignore - we don't need all parameters of the QueryObserverResult
@@ -161,28 +136,6 @@ test('calls loginUser.mutate on login', async () => {
       isLoading: false,
       mutate: mutate,
       isError: false,
-    },
-  });
-
-  const emailInput = getByLabelText(/email/i);
-  const passwordInput = getByLabelText(/password/i);
-  const submitButton = getByTestId(document.body, 'login-button');
-
-  await userEvent.type(emailInput, 'test@test.com');
-  await userEvent.type(passwordInput, 'password');
-  await userEvent.click(submitButton);
-
-  waitFor(() => expect(mutate).toHaveBeenCalled());
-});
-
-test('Navigates to / on successful login', async () => {
-  const { getByLabelText, history } = setup({
-    // @ts-ignore - we don't need all parameters of the QueryObserverResult
-    useLoginUserReturnValue: {
-      isLoading: false,
-      mutate: jest.fn(),
-      isError: false,
-      isSuccess: true,
     },
     useGetStartupConfigReturnValue: {
       ...mockStartupConfig,
@@ -202,5 +155,34 @@ test('Navigates to / on successful login', async () => {
   await userEvent.type(passwordInput, 'password');
   await userEvent.click(submitButton);
 
-  waitFor(() => expect(history.location.pathname).toBe('/'));
+  waitFor(() => expect(mutate).toHaveBeenCalled());
+});
+
+test('Navigates to / on successful email login', async () => {
+  const { getByLabelText } = setup({
+    // @ts-ignore - we don't need all parameters of the QueryObserverResult
+    useLoginUserReturnValue: {
+      isLoading: false,
+      mutate: jest.fn(),
+      isError: false,
+      isSuccess: true,
+    },
+    useGetStartupConfigReturnValue: {
+      ...mockStartupConfig,
+      data: {
+        ...mockStartupConfig.data,
+        emailLoginEnabled: true,
+        registrationEnabled: true,
+      },
+    },
+  });
+  const emailInput = getByLabelText(/email/i);
+  const passwordInput = getByLabelText(/password/i);
+  const submitButton = getByTestId(document.body, 'login-button');
+
+  await userEvent.type(emailInput, 'test@test.com');
+  await userEvent.type(passwordInput, 'password');
+  await userEvent.click(submitButton);
+
+  waitFor(() => expect(window.location.pathname).toBe('/'));
 });
