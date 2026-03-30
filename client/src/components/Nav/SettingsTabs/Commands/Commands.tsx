@@ -20,22 +20,10 @@ const commandSwitchConfigs = [
     key: 'plusCommand',
     permissionType: PermissionTypes.MULTI_CONVO,
   },
-  {
-    stateAtom: store.slashCommand,
-    localizationKey: 'com_nav_slash_command_description' as const,
-    switchId: 'slashCommand',
-    key: 'slashCommand',
-    permissionType: PermissionTypes.PROMPTS,
-  },
 ] as const;
 
 function Commands() {
   const localize = useLocalize();
-
-  const hasAccessToPrompts = useHasAccess({
-    permissionType: PermissionTypes.PROMPTS,
-    permission: Permissions.USE,
-  });
 
   const hasAccessToMultiConvo = useHasAccess({
     permissionType: PermissionTypes.MULTI_CONVO,
@@ -48,9 +36,6 @@ function Commands() {
     }
     if (permissionType === PermissionTypes.MULTI_CONVO) {
       return hasAccessToMultiConvo === true;
-    }
-    if (permissionType === PermissionTypes.PROMPTS) {
-      return hasAccessToPrompts === true;
     }
     return true;
   };
