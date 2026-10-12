@@ -165,7 +165,7 @@ const MessageEndpointIcon: React.FC<IconProps> = (props) => {
           </div>
         </div>
       ),
-      name: endpoint,
+      name: 'Pi',
     },
   };
 

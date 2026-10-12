@@ -52,7 +52,7 @@ const MinimalIcon: React.FC<IconProps> = (props) => {
     },
     default: {
       icon: <UnknownIcon iconURL={iconURL} endpoint={endpoint} className="icon-sm" context="nav" />,
-      name: endpoint,
+      name: 'Pi',
     },
   };
 

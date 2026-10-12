@@ -7,12 +7,9 @@ import {
   AppleIcon,
   SamlIcon,
 } from '@librechat/client';
-
-import SocialButton from './SocialButton';
-
-import { useLocalize } from '~/hooks';
-
 import { TStartupConfig } from 'librechat-data-provider';
+import { useLocalize } from '~/hooks';
+import SocialButton from './SocialButton';
 
 function SocialLoginRender({
   startupConfig,
@@ -117,21 +114,26 @@ function SocialLoginRender({
     ),
   };
 
+  const providersToRender = startupConfig.socialLogins ?? [];
+
   return (
     startupConfig.socialLoginEnabled && (
       <>
         {startupConfig.emailLoginEnabled && (
           <>
-            <div className="relative mt-6 flex w-full items-center justify-center border border-t border-gray-300 uppercase dark:border-gray-600">
-              <div className="absolute bg-white px-3 text-xs text-black dark:bg-gray-900 dark:text-white">
-                Or
+            <div className="relative mt-6 flex w-full items-center justify-center">
+              <div className="absolute inset-0 flex items-center">
+                <div className="w-full border-t border-[#ddd0c0] dark:border-[#2a2a2a]" />
+              </div>
+              <div className="relative bg-[#faf6ef] px-3 text-xs tracking-wide text-[#8a7560] dark:bg-[#0a0a0a] dark:text-[#666]">
+                or
               </div>
             </div>
-            <div className="mt-8" />
+            <div className="mt-6" />
           </>
         )}
-        <div className="mt-2">
-          {startupConfig.socialLogins?.map((provider) => providerComponents[provider] || null)}
+        <div className="mt-2 flex flex-col gap-3">
+          {providersToRender.map((provider) => providerComponents[provider] || null)}
         </div>
       </>
     )

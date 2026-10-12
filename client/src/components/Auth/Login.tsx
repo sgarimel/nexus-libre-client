@@ -5,7 +5,6 @@ import { useOutletContext, useSearchParams, useLocation } from 'react-router-dom
 import type { TLoginLayoutContext } from '~/common';
 import { getLoginError, persistRedirectToSession } from '~/utils';
 import { ErrorMessage } from '~/components/Auth/ErrorMessage';
-import SocialButton from '~/components/Auth/SocialButton';
 import { useAuthContext } from '~/hooks/AuthContext';
 import { useLocalize } from '~/hooks';
 import LoginForm from './LoginForm';
@@ -73,26 +72,27 @@ function Login() {
 
   if (shouldAutoRedirect) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center p-4">
-        <p className="text-lg font-semibold">
+      <div className="font-auth flex min-h-screen flex-col items-center justify-center bg-[#faf6ef] px-6 dark:bg-[#0a0a0a]">
+        <div className="mb-10 select-none text-center">
+          <h1 className="font-display text-3xl tracking-tight text-[#2f2618] dark:text-white">
+            Princeton Intelligence
+          </h1>
+        </div>
+        <p className="mb-6 text-center text-base text-[#8a7560] dark:text-[#999]">
           {localize('com_ui_redirecting_to_provider', { 0: startupConfig.openidLabel })}
         </p>
-        <div className="mt-4">
-          <SocialButton
-            key="openid"
-            enabled={startupConfig.openidLoginEnabled}
-            serverDomain={startupConfig.serverDomain}
-            oauthPath="openid"
-            Icon={() =>
-              startupConfig.openidImageUrl ? (
-                <img src={startupConfig.openidImageUrl} alt="OpenID Logo" className="h-5 w-5" />
-              ) : (
-                <OpenIDIcon />
-              )
-            }
-            label={startupConfig.openidLabel}
-            id="openid"
-          />
+        <div className="w-full max-w-xs">
+          <a
+            href={`${startupConfig.serverDomain}/oauth/openid`}
+            className="flex w-full items-center justify-center gap-3 rounded-lg border border-[#ddd0c0] bg-white px-5 py-3.5 text-sm font-medium text-[#2f2618] transition-colors duration-150 hover:bg-[#f9f3ec] dark:border-[#333] dark:bg-[#1e1e1e] dark:text-[#e0e0e0] dark:hover:bg-[#262626]"
+          >
+            {startupConfig.openidImageUrl ? (
+              <img src={startupConfig.openidImageUrl} alt="" className="h-5 w-5" />
+            ) : (
+              <OpenIDIcon />
+            )}
+            <span>{startupConfig.openidLabel}</span>
+          </a>
         </div>
       </div>
     );
@@ -115,7 +115,7 @@ function Login() {
           {localize('com_auth_no_account')}{' '}
           <a
             href={registerPage()}
-            className="inline-flex p-1 text-sm font-medium text-green-600 underline decoration-transparent transition-all duration-200 hover:text-green-700 hover:decoration-green-700 focus:text-green-700 focus:decoration-green-700 dark:text-green-500 dark:hover:text-green-400 dark:hover:decoration-green-400 dark:focus:text-green-400 dark:focus:decoration-green-400"
+            className="inline-flex p-1 text-sm font-medium text-[#E87722] underline decoration-transparent transition-all duration-200 hover:decoration-[#E87722] dark:text-[#E87722]/80 dark:hover:text-[#E87722] dark:hover:decoration-[#E87722]"
           >
             {localize('com_auth_sign_up')}
           </a>

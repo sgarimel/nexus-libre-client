@@ -13,6 +13,8 @@ module.exports = {
     fontFamily: {
       sans: ['Inter', 'sans-serif'],
       mono: ['Roboto Mono', 'monospace'],
+      display: ['"Instrument Serif"', 'Georgia', 'serif'],
+      auth: ['"DM Sans"', 'system-ui', 'sans-serif'],
     },
     // fontFamily: {
     //   sans: ['Söhne', 'sans-serif'],
@@ -84,6 +86,18 @@ module.exports = {
           700: '#0a4f53',
           800: '#06373e',
           900: '#031f29',
+        },
+        princeton: {
+          50: '#fff8f0',
+          100: '#ffedd5',
+          200: '#fed7aa',
+          300: '#fdba74',
+          400: '#fb923c',
+          500: '#E77500',
+          600: '#c96400',
+          700: '#9a4e00',
+          800: '#6b3700',
+          900: '#3d2000',
         },
         'brand-purple': 'var(--brand-purple)',
         presentation: 'var(--presentation)',

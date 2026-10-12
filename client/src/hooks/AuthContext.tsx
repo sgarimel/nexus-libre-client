@@ -142,9 +142,7 @@ const AuthContextProvider = ({
 
   const logout = useCallback(
     (redirect?: string) => {
-      if (redirect) {
-        logoutRedirectRef.current = redirect;
-      }
+      logoutRedirectRef.current = redirect ?? '/login';
       logoutUser.mutate(undefined);
     },
     [logoutUser],

@@ -27,6 +27,8 @@ function AuthLayout({
   const localize = useLocalize();
 
   const hasStartupConfigError = startupConfigError !== null && startupConfigError !== undefined;
+  const isLoginPage = pathname.includes('login') && !pathname.includes('2fa');
+
   const DisplayError = () => {
     if (hasStartupConfigError) {
       return (
@@ -39,7 +41,7 @@ function AuthLayout({
         <div className="mx-auto sm:max-w-sm">
           <ErrorMessage>
             {localize('com_auth_error_invalid_reset_token')}{' '}
-            <a className="font-semibold text-green-600 hover:underline" href="/forgot-password">
+            <a className="font-semibold text-[#E87722] hover:underline" href="/forgot-password">
               {localize('com_auth_click_here')}
             </a>{' '}
             {localize('com_auth_to_try_again')}
@@ -57,39 +59,92 @@ function AuthLayout({
   };
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-white dark:bg-gray-900">
+    <div className="font-auth relative flex h-screen min-h-0 flex-col bg-[#faf6ef] text-[#2f2618] dark:bg-[#0a0a0a] dark:text-[#e8e8e8]">
       <Banner />
-      <BlinkAnimation active={isFetching}>
-        <div className="mt-6 h-10 w-full bg-cover">
-          <img
-            src="assets/logo.svg"
-            className="h-full w-full object-contain"
-            alt={localize('com_ui_logo', { 0: startupConfig?.appTitle ?? 'LibreChat' })}
+
+      <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
+        {/* Left panel — brand hero (desktop only) */}
+        <aside className="relative hidden min-h-0 flex-col justify-center overflow-hidden px-12 py-16 lg:flex lg:w-[55%] xl:px-20">
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse at 20% 55%, rgba(232,119,34,0.045) 0%, transparent 60%)',
+            }}
+            aria-hidden="true"
           />
-        </div>
-      </BlinkAnimation>
-      <DisplayError />
-      <div className="absolute bottom-0 left-0 md:m-4">
-        <ThemeSelector />
+
+          <div className="relative z-10 max-w-lg">
+            <BlinkAnimation active={isFetching}>
+              <div className="mb-8 select-none">
+                <h1 className="font-display text-[2.5rem] leading-none tracking-tight text-[#2f2618] dark:text-white">
+                  Princeton Intelligence
+                </h1>
+              </div>
+            </BlinkAnimation>
+
+            <p className="font-display text-[2.75rem] leading-[1.15] tracking-tight text-[#2f2618] dark:text-[#f0f0f0]">
+              Ask anything about Princeton
+            </p>
+
+            <p className="mt-4 max-w-md text-base leading-relaxed text-[#8a7560] dark:text-[#999]">
+              Your Princeton AI assistant for academics, campus life, deadlines, and university
+              resources.
+            </p>
+
+            <p className="mt-10 flex items-center gap-2 text-xs tracking-wide text-[#a8947d] dark:text-[#555]">
+              <span
+                className="inline-block h-1.5 w-1.5 rounded-full bg-[#E87722]"
+                aria-hidden="true"
+              />
+              Princeton University accounts only
+            </p>
+          </div>
+        </aside>
+
+        {/* Right panel — sign-in */}
+        <main className="flex min-h-0 flex-1 flex-col items-center justify-center overflow-y-auto px-6 py-12 lg:w-[45%] lg:px-12">
+          {/* Mobile brand (below lg) */}
+          <div className="mb-8 block select-none text-center lg:hidden">
+            <BlinkAnimation active={isFetching}>
+              <h1 className="font-display text-3xl tracking-tight text-[#2f2618] dark:text-white">
+                Princeton Intelligence
+              </h1>
+              <p className="mt-2 text-sm text-[#8a7560] dark:text-[#999]">
+                Ask anything about Princeton
+              </p>
+            </BlinkAnimation>
+          </div>
+
+          <DisplayError />
+
+          <div className="w-full max-w-[440px]">
+            {!hasStartupConfigError && !isFetching && header && (
+              <h2
+                className="font-display mb-3 text-center text-2xl tracking-tight text-[#2f2618] dark:text-[#f0f0f0]"
+                style={{ userSelect: 'none' }}
+              >
+                {header}
+              </h2>
+            )}
+            {isLoginPage && !hasStartupConfigError && !isFetching && (
+              <p className="mb-6 text-center text-sm text-[#8a7560] dark:text-[#888]">
+                Use your Princeton Google account to access Princeton Intelligence.
+              </p>
+            )}
+            {children}
+            {!pathname.includes('2fa') &&
+              (pathname.includes('login') || pathname.includes('register')) && (
+                <SocialLoginRender startupConfig={startupConfig} />
+              )}
+          </div>
+
+          <div className="mt-6">
+            <ThemeSelector />
+          </div>
+        </main>
       </div>
 
-      <main className="flex flex-grow items-center justify-center">
-        <div className="w-authPageWidth overflow-hidden bg-white px-6 py-4 dark:bg-gray-900 sm:max-w-md sm:rounded-lg">
-          {!hasStartupConfigError && !isFetching && header && (
-            <h1
-              className="mb-4 text-center text-3xl font-semibold text-black dark:text-white"
-              style={{ userSelect: 'none' }}
-            >
-              {header}
-            </h1>
-          )}
-          {children}
-          {!pathname.includes('2fa') &&
-            (pathname.includes('login') || pathname.includes('register')) && (
-              <SocialLoginRender startupConfig={startupConfig} />
-            )}
-        </div>
-      </main>
       <Footer startupConfig={startupConfig} />
     </div>
   );
